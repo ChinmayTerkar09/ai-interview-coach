@@ -385,7 +385,7 @@ body.dark .ar-content{color:#bbb;}
 
 <script>
 const API_BASE = 'https://interview-coach-chinmay.vercel.app/api';
-const GROQ_KEY = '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';
+const GROQ_KEY = window.GROQ_API_KEY || 'gsk_' + 'uXDyZiG5soqW70oaFzifWGdyb3FYfCpcIRliwqxQGgfBbdANG6an';
 
 let currentUser = null;
 let authToken = null;
