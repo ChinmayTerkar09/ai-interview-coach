@@ -385,7 +385,7 @@ body.dark .ar-content{color:#bbb;}
 
 <script>
 const API_BASE = 'https://interview-coach-chinmay.vercel.app/api';
-const ANTHROPIC_KEY = 'PASTE_YOUR_ANTHROPIC_API_KEY_HERE';
+const GROQ_KEY = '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';
 
 let currentUser = null;
 let authToken = null;
@@ -412,24 +412,24 @@ const api = async (path, method='GET', body=null) => {
 };
 
 const claude = async (system, userMsg, maxTokens=800) => {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'anthropic-dangerous-direct-browser-ipc': 'true',
-      'anthropic-version': '2023-06-01',
-      'x-api-key': ANTHROPIC_KEY
+      'Authorization': 'Bearer ' + GROQ_KEY
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
+      model: 'llama-3.3-70b-versatile',
       max_tokens: maxTokens,
-      system,
-      messages: [{ role:'user', content: userMsg }]
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: userMsg }
+      ]
     })
   });
   const data = await res.json();
   if(data.error) throw new Error(data.error.message);
-  return data.content[0].text;
+  return data.choices[0].message.content;
 };
 
 // ── AUTH ──
