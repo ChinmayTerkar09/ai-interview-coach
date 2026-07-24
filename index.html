@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Interview Coach</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#0d0d0d;--paper:#f5f5f7;--card:#fff;--border:#e5e5ea;
+  --primary:#1a1a2e;--accent:#6c63ff;--green:#34c759;--red:#ff3b30;
+  --warn:#ff9500;--muted:#8e8e93;--r:14px;
+  --sh:0 4px 24px rgba(0,0,0,0.08);
+}
+body.dark{
+  --ink:#f0f0f5;--paper:#0a0a12;--card:#14141f;--border:#2a2a3e;
+  --primary:#0a0a12;--muted:#8888aa;--sh:0 4px 24px rgba(0,0,0,0.4);
+}
+body{font-family:'Space Grotesk',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+body.dark .card{background:var(--card);border-color:var(--border);}
+body.dark input,body.dark select,body.dark textarea{background:#1e1e2e!important;border-color:var(--border)!important;color:var(--ink)!important;}
+body.dark .sidebar{background:#0f0f1a;border-color:var(--border);}
+body.dark .progress-item{background:#1e1e2e;}
+body.dark .q-card{background:#1e1e2e;border-color:var(--border);}
+body.dark .diff-btn{background:#1e1e2e;border-color:var(--border);}
+body.dark .tab-btn{color:var(--muted);}
+body.dark .tab-btn.active{background:var(--accent);color:#fff;}
+
+/* AUTH */
+.auth-screen{position:fixed;inset:0;background:var(--primary);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.auth-screen.hidden{display:none;}
+.auth-card{background:var(--card);border-radius:20px;padding:40px;width:420px;max-width:92vw;}
+.auth-logo{font-family:'Instrument Serif',serif;font-size:1.8rem;color:var(--primary);margin-bottom:4px;}
+.auth-logo span{color:var(--accent);}
+.auth-tagline{color:var(--muted);font-size:0.82rem;margin-bottom:24px;}
+.auth-tabs{display:flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:20px;}
+.auth-tab{flex:1;padding:9px;background:none;border:none;font-family:inherit;font-size:0.85rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all 0.2s;}
+.auth-tab.active{background:var(--primary);color:#fff;}
+.auth-form{display:flex;flex-direction:column;gap:12px;}
+.auth-form input{padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.88rem;outline:none;transition:border-color 0.2s;}
+.auth-form input:focus{border-color:var(--accent);}
+.auth-btn{padding:13px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.2s;}
+.auth-btn:hover{background:#5a52d5;}
+
+/* NAV */
+nav{background:var(--primary);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Instrument Serif',serif;font-size:1.3rem;color:#fff;}
+.nav-logo span{color:#6c63ff;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-user{color:rgba(255,255,255,0.7);font-size:0.8rem;}
+.nav-btn{background:none;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:5px 12px;border-radius:7px;font-family:inherit;font-size:0.75rem;cursor:pointer;transition:all 0.2s;}
+.nav-btn:hover{border-color:#6c63ff;color:#fff;}
+.theme-btn{background:none;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);width:32px;height:32px;border-radius:8px;font-size:0.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* LAYOUT */
+.app{display:flex;height:calc(100vh - 58px);}
+
+/* SIDEBAR */
+.sidebar{width:260px;min-width:240px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;padding:16px 12px;}
+.snav-btn{display:flex;align-items:center;gap:10px;padding:10px 14px;border:none;background:none;border-radius:10px;font-family:inherit;font-size:0.85rem;font-weight:500;cursor:pointer;color:var(--muted);transition:all 0.2s;text-align:left;width:100%;}
+.snav-btn:hover{background:rgba(108,99,255,0.08);color:var(--accent);}
+.snav-btn.active{background:rgba(108,99,255,0.12);color:var(--accent);font-weight:700;}
+.snav-btn .icon{font-size:1.1rem;width:22px;}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 12px;}
+.sidebar-section{padding:0 12px;margin-bottom:8px;}
+.sidebar-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:8px 14px 4px;}
+
+/* SESSIONS LIST */
+.session-item{padding:10px 14px;border-radius:9px;cursor:pointer;transition:all 0.15s;}
+.session-item:hover{background:rgba(0,0,0,0.04);}
+.si-title{font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.si-meta{font-size:0.7rem;color:var(--muted);margin-top:2px;display:flex;gap:8px;}
+.si-score{font-weight:700;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+.page{display:none;padding:28px;flex:1;flex-direction:column;gap:22px;}
+.page.active{display:flex;}
+
+/* CARDS */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:22px;}
+.card-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:14px;}
+
+/* HOME PAGE */
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#2d2d5e 100%);border-radius:20px;padding:32px;color:#fff;display:flex;align-items:center;gap:20px;}
+.hero-icon{width:72px;height:72px;background:#6c63ff;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;}
+.hero h1{font-family:'Instrument Serif',serif;font-size:1.9rem;}
+.hero p{color:rgba(255,255,255,0.6);font-size:0.85rem;margin-top:6px;}
+.start-btn{margin-top:14px;padding:11px 24px;background:#6c63ff;color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;display:inline-block;}
+.start-btn:hover{background:#5a52d5;transform:translateY(-1px);}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.stat-box{background:var(--card);border:1.5px solid var(--border);border-radius:13px;padding:18px;text-align:center;}
+.stat-num{font-size:1.8rem;font-weight:700;font-family:'Instrument Serif',serif;color:var(--accent);}
+.stat-lbl{font-size:0.72rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;}
+
+/* INTERVIEW SETUP */
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.form-group label{font-size:0.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+.form-group input,.form-group select,.form-group textarea{padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:0.88rem;outline:none;transition:border-color 0.2s;background:var(--card);color:var(--ink);}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+.diff-row{display:flex;gap:8px;flex-wrap:wrap;}
+.diff-btn{padding:7px 18px;border:1.5px solid var(--border);border-radius:20px;background:var(--card);font-family:inherit;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s;color:var(--muted);}
+.diff-btn.active.easy{border-color:var(--green);color:var(--green);background:rgba(52,199,89,0.08);}
+.diff-btn.active.medium{border-color:var(--warn);color:var(--warn);background:rgba(255,149,0,0.08);}
+.diff-btn.active.hard{border-color:var(--red);color:var(--red);background:rgba(255,59,48,0.08);}
+.generate-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.2s;margin-top:4px;}
+.generate-btn:hover{background:#5a52d5;transform:translateY(-1px);}
+.generate-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* QUESTIONS */
+.q-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.q-progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:18px;}
+.q-progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s;}
+.q-card{background:var(--paper);border:1.5px solid var(--border);border-radius:13px;padding:20px;margin-bottom:16px;}
+.q-num{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;}
+.q-text{font-size:1rem;font-weight:600;line-height:1.5;}
+.q-diff-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;margin-top:8px;}
+.q-diff-badge.Easy{background:rgba(52,199,89,0.12);color:var(--green);}
+.q-diff-badge.Medium{background:rgba(255,149,0,0.12);color:var(--warn);}
+.q-diff-badge.Hard{background:rgba(255,59,48,0.12);color:var(--red);}
+
+/* TIMER */
+.timer-wrap{display:flex;align-items:center;gap:12px;}
+.timer{font-size:1.5rem;font-weight:700;font-family:'Instrument Serif',serif;color:var(--accent);min-width:60px;}
+.timer.warning{color:var(--warn);}
+.timer.danger{color:var(--red);}
+.timer-bar{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.timer-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 1s linear;}
+.timer-fill.warning{background:var(--warn);}
+.timer-fill.danger{background:var(--red);}
+
+/* ANSWER */
+.answer-area{position:relative;}
+.answer-textarea{width:100%;min-height:120px;padding:13px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.88rem;outline:none;resize:vertical;transition:border-color 0.2s;background:var(--card);color:var(--ink);}
+.answer-textarea:focus{border-color:var(--accent);}
+.voice-controls{display:flex;gap:8px;margin-top:10px;align-items:center;}
+.voice-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border:1.5px solid var(--border);border-radius:9px;background:var(--card);font-family:inherit;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.voice-btn:hover{border-color:var(--accent);}
+.voice-btn.recording{border-color:var(--red);color:var(--red);background:rgba(255,59,48,0.08);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+.voice-status{font-size:0.75rem;color:var(--muted);}
+.submit-answer-btn{width:100%;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;margin-top:10px;}
+.submit-answer-btn:hover{background:#2a2a4e;}
+
+/* FEEDBACK */
+.feedback-card{border-radius:13px;padding:18px;margin-top:12px;}
+.feedback-card.good{background:rgba(52,199,89,0.08);border:1.5px solid rgba(52,199,89,0.3);}
+.feedback-card.ok{background:rgba(255,149,0,0.08);border:1.5px solid rgba(255,149,0,0.3);}
+.feedback-card.bad{background:rgba(255,59,48,0.08);border:1.5px solid rgba(255,59,48,0.3);}
+.feedback-score{font-size:2rem;font-weight:700;font-family:'Instrument Serif',serif;}
+.feedback-score.good{color:var(--green);}
+.feedback-score.ok{color:var(--warn);}
+.feedback-score.bad{color:var(--red);}
+.feedback-text{font-size:0.85rem;line-height:1.65;margin-top:8px;color:#333;}
+body.dark .feedback-text{color:#ccc;}
+.next-btn{width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:12px;}
+
+/* ATS */
+.ats-score-circle{width:100px;height:100px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;font-family:'Instrument Serif',serif;border:4px solid;flex-shrink:0;}
+.ats-score-circle.high{border-color:var(--green);color:var(--green);}
+.ats-score-circle.mid{border-color:var(--warn);color:var(--warn);}
+.ats-score-circle.low{border-color:var(--red);color:var(--red);}
+.ats-result{display:flex;gap:20px;align-items:flex-start;}
+.ats-details{flex:1;}
+.keyword-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{padding:4px 12px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+.chip.match{background:rgba(52,199,89,0.12);color:var(--green);}
+.chip.miss{background:rgba(255,59,48,0.1);color:var(--red);}
+
+/* RESULTS */
+.result-hero{background:linear-gradient(135deg,#1a1a2e,#2d2d5e);border-radius:18px;padding:28px;color:#fff;text-align:center;}
+.result-score{font-size:4rem;font-weight:700;font-family:'Instrument Serif',serif;color:#6c63ff;}
+.result-grade{font-size:1.2rem;margin-top:4px;}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.result-stat{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.result-stat-val{font-size:1.5rem;font-weight:700;font-family:'Instrument Serif',serif;color:var(--accent);}
+.result-stat-lbl{font-size:0.7rem;color:var(--muted);margin-top:2px;}
+.answer-review{display:flex;flex-direction:column;gap:10px;}
+.ar-item{border:1.5px solid var(--border);border-radius:11px;overflow:hidden;}
+.ar-header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:var(--paper);cursor:pointer;}
+body.dark .ar-header{background:#1e1e2e;}
+.ar-q{font-size:0.85rem;font-weight:600;flex:1;padding-right:12px;}
+.ar-score{font-weight:700;font-size:0.9rem;}
+.ar-body{padding:14px 16px;display:none;border-top:1px solid var(--border);}
+.ar-body.open{display:block;}
+.ar-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:4px;margin-top:10px;}
+.ar-label:first-child{margin-top:0;}
+.ar-content{font-size:0.83rem;line-height:1.6;color:#444;}
+body.dark .ar-content{color:#bbb;}
+
+/* HISTORY */
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.history-card{background:var(--card);border:1.5px solid var(--border);border-radius:13px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.history-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.hc-title{font-weight:700;font-size:0.9rem;margin-bottom:4px;}
+.hc-meta{font-size:0.75rem;color:var(--muted);margin-bottom:10px;}
+.hc-score{font-size:1.6rem;font-weight:700;font-family:'Instrument Serif',serif;color:var(--accent);}
+.hc-stats{display:flex;gap:12px;margin-top:8px;}
+.hc-stat{font-size:0.72rem;color:var(--muted);}
+
+/* TABS */
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--border);margin-bottom:18px;}
+.tab-btn{padding:9px 18px;background:none;border:none;border-bottom:2.5px solid transparent;font-family:inherit;font-size:0.85rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all 0.2s;margin-bottom:-1.5px;}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* LOADING */
+.loading-dots{display:flex;gap:5px;align-items:center;justify-content:center;padding:20px;}
+.ld{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:ldots 1.2s infinite;}
+.ld:nth-child(2){animation-delay:0.2s;}
+.ld:nth-child(3){animation-delay:0.4s;}
+@keyframes ldots{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+
+.spinner{display:inline-block;animation:spin 1s linear infinite;}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.placeholder-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;padding:40px;}
+.ph-icon{font-size:3rem;opacity:0.3;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);z-index:2000;background:var(--primary);color:#fff;padding:12px 22px;border-radius:11px;font-size:0.85rem;font-weight:500;opacity:0;transition:all 0.3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">Interview<span>AI</span></div>
+    <div class="auth-tagline">Ace your next interview with AI-powered coaching</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <div class="auth-form" id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email address">
+      <input type="password" id="loginPassword" placeholder="Password">
+      <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+      <div style="text-align:center;font-size:0.75rem;color:var(--muted);">Demo: any email + password works</div>
+    </div>
+    <div class="auth-form" id="signupForm" style="display:none;">
+      <input type="text" id="signupName" placeholder="Full name">
+      <input type="email" id="signupEmail" placeholder="Email address">
+      <input type="password" id="signupPassword" placeholder="Create password">
+      <button class="auth-btn" onclick="doSignup()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Interview<span>AI</span></div>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    <span class="nav-user" id="navUser"></span>
+    <button class="nav-btn" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- APP -->
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-nav">
+      <button class="snav-btn active" onclick="showPage('home')" id="nav-home"><span class="icon">🏠</span> Home</button>
+      <button class="snav-btn" onclick="showPage('interview')" id="nav-interview"><span class="icon">🎯</span> New Interview</button>
+      <button class="snav-btn" onclick="showPage('ats')" id="nav-ats"><span class="icon">📄</span> ATS Resume Scorer</button>
+      <button class="snav-btn" onclick="showPage('history')" id="nav-history"><span class="icon">📊</span> My Progress</button>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Recent Sessions</div>
+    <div class="sidebar-section" id="recentSessions">
+      <div style="color:var(--muted);font-size:0.78rem;padding:8px 14px;">No sessions yet</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-icon">🎯</div>
+        <div>
+          <h1>AI Interview Coach</h1>
+          <p>Practice with AI-generated questions, get instant feedback, track your progress</p>
+          <button class="start-btn" onclick="showPage('interview')">Start Interview →</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="totalSessions">0</div><div class="stat-lbl">Sessions Done</div></div>
+        <div class="stat-box"><div class="stat-num" id="avgScore">—</div><div class="stat-lbl">Avg Score</div></div>
+        <div class="stat-box"><div class="stat-num" id="bestScore">—</div><div class="stat-lbl">Best Score</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">How it works</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+          ${['📋 Paste Job Description','🤖 AI Generates Questions','🎤 Answer by Voice or Text','📊 Get Instant Feedback'].map((s,i)=>`<div style="text-align:center;padding:16px;background:var(--paper);border-radius:11px;"><div style="font-size:1.5rem;margin-bottom:6px;">${s.split(' ')[0]}</div><div style="font-size:0.78rem;font-weight:600;">${s.split(' ').slice(1).join(' ')}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERVIEW SETUP -->
+    <div class="page" id="page-interview">
+      <div id="setupPanel">
+        <div class="card">
+          <div class="card-title">Setup Your Interview</div>
+          <div class="form-group">
+            <label>Job Title</label>
+            <input type="text" id="jobTitle" placeholder="e.g. Frontend Developer, Data Analyst">
+          </div>
+          <div class="form-group">
+            <label>Job Description <span style="color:var(--muted);font-weight:400;">(paste the JD)</span></label>
+            <textarea id="jobDesc" rows="6" placeholder="Paste the job description here... The AI will generate questions based on it."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Difficulty Level</label>
+            <div class="diff-row">
+              <button class="diff-btn easy" onclick="setDiff('Easy',this)">🟢 Easy</button>
+              <button class="diff-btn medium active" onclick="setDiff('Medium',this)">🟡 Medium</button>
+              <button class="diff-btn hard" onclick="setDiff('Hard',this)">🔴 Hard</button>
+              <button class="diff-btn" id="diffMixed" onclick="setDiff('Mixed',this)">🎲 Mixed</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Number of Questions</label>
+            <select id="numQuestions">
+              <option value="5">5 Questions (~15 min)</option>
+              <option value="10" selected>10 Questions (~30 min)</option>
+              <option value="15">15 Questions (~45 min)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Time per Question</label>
+            <select id="timePerQ">
+              <option value="60">1 minute</option>
+              <option value="120" selected>2 minutes</option>
+              <option value="180">3 minutes</option>
+              <option value="300">5 minutes</option>
+            </select>
+          </div>
+          <button class="generate-btn" id="generateBtn" onclick="generateQuestions()">🤖 Generate Interview Questions</button>
+        </div>
+      </div>
+      <div id="interviewPanel" style="display:none;"></div>
+    </div>
+
+    <!-- ATS SCORER -->
+    <div class="page" id="page-ats">
+      <div class="card">
+        <div class="card-title">ATS Resume Scorer</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:18px;">Paste your resume and the job description to get an ATS compatibility score and improvement tips.</p>
+        <div class="form-group">
+          <label>Your Resume</label>
+          <textarea id="resumeText" rows="8" placeholder="Paste your full resume text here..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Job Description</label>
+          <textarea id="atsJobDesc" rows="6" placeholder="Paste the job description here..."></textarea>
+        </div>
+        <button class="generate-btn" id="atsBtn" onclick="scoreATS()">📊 Analyse Resume</button>
+      </div>
+      <div id="atsResult" style="display:none;"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">My Progress</div>
+        <canvas id="progressChart" height="80"></canvas>
+      </div>
+      <div id="historyGrid" class="history-grid"></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="page" id="page-results"></div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = 'https://interview-coach-chinmay.vercel.app/api';
+const ANTHROPIC_KEY = 'PASTE_YOUR_ANTHROPIC_API_KEY_HERE';
+
+let currentUser = null;
+let authToken = null;
+let selectedDiff = 'Medium';
+let questions = [];
+let currentQ = 0;
+let answers = [];
+let timerInterval = null;
+let timeLeft = 120;
+let totalTime = 120;
+let isRecording = false;
+let recognition = null;
+let sessionStartTime = null;
+let allSessions = [];
+
+// ── API HELPER ──
+const api = async (path, method='GET', body=null) => {
+  const opts = { method, headers: { 'Content-Type':'application/json', ...(authToken?{'Authorization':`Bearer ${authToken}`}:{}) } };
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(API_BASE + path, opts);
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error||'Request failed');
+  return data;
+};
+
+const claude = async (system, userMsg, maxTokens=800) => {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'anthropic-dangerous-direct-browser-ipc': 'true',
+      'anthropic-version': '2023-06-01',
+      'x-api-key': ANTHROPIC_KEY
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role:'user', content: userMsg }]
+    })
+  });
+  const data = await res.json();
+  if(data.error) throw new Error(data.error.message);
+  return data.content[0].text;
+};
+
+// ── AUTH ──
+function switchAuthTab(tab) {
+  document.getElementById('loginForm').style.display = tab==='login'?'flex':'none';
+  document.getElementById('signupForm').style.display = tab==='signup'?'flex':'none';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  if(!email||!pass){showToast('⚠️ Enter email and password');return;}
+  const name = email.split('@')[0].replace(/[^a-zA-Z0-9]/g,' ').trim()||'User';
+  loginUser({name,email,id:Date.now()});
+  api('/auth/login','POST',{email,password:pass})
+    .then(d=>{authToken=d.token;localStorage.setItem('aic_token',authToken);})
+    .catch(()=>{});
+}
+
+function doSignup() {
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass = document.getElementById('signupPassword').value;
+  if(!name||!email){showToast('⚠️ Enter name and email');return;}
+  loginUser({name,email,id:Date.now()});
+  api('/auth/signup','POST',{name,email,password:pass||'demo1234'})
+    .then(d=>{authToken=d.token;localStorage.setItem('aic_token',authToken);})
+    .catch(()=>{});
+}
+
+function loginUser(user) {
+  currentUser = user;
+  localStorage.setItem('aic_user', JSON.stringify(user));
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('navUser').textContent = '👤 ' + user.name;
+  loadSessions();
+}
+
+function doLogout() {
+  currentUser=null;authToken=null;
+  localStorage.removeItem('aic_user');localStorage.removeItem('aic_token');
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+
+// ── THEME ──
+function toggleTheme(){
+  const d=document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=d?'☀️':'🌙';
+  localStorage.setItem('aic_theme',d?'dark':'light');
+}
+function loadTheme(){
+  if(localStorage.getItem('aic_theme')==='dark'){
+    document.body.classList.add('dark');
+    document.getElementById('themeBtn').textContent='☀️';
+  }
+}
+
+// ── NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.snav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.getElementById('nav-'+id)?.classList.add('active');
+  if(id==='history') renderHistory();
+  if(id==='home') updateHomeStats();
+}
+
+// ── DIFFICULTY ──
+function setDiff(d, btn) {
+  selectedDiff = d;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active','easy','medium','hard'));
+  btn.classList.add('active');
+  if(d==='Easy') btn.classList.add('easy');
+  else if(d==='Medium') btn.classList.add('medium');
+  else if(d==='Hard') btn.classList.add('hard');
+}
+
+// ── GENERATE QUESTIONS ──
+async function generateQuestions() {
+  const title = document.getElementById('jobTitle').value.trim();
+  const desc = document.getElementById('jobDesc').value.trim();
+  const num = document.getElementById('numQuestions').value;
+  timePerQ = parseInt(document.getElementById('timePerQ').value);
+
+  if(!title){showToast('⚠️ Enter a job title');return;}
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner">⚙️</span> Generating questions...';
+
+  const diffInstruction = selectedDiff==='Mixed'
+    ? 'Mix of Easy, Medium, and Hard questions'
+    : `All ${selectedDiff} difficulty questions`;
+
+  const prompt = `Generate exactly ${num} interview questions for a ${title} position.
+${desc ? `Job Description: ${desc.slice(0,1000)}` : ''}
+Difficulty: ${diffInstruction}
+
+Return ONLY valid JSON array, no markdown:
+[
+  {"question":"...", "difficulty":"Easy|Medium|Hard", "category":"Technical|Behavioral|Situational|HR"},
+  ...
+]`;
+
+  try {
+    const raw = await claude(
+      'You are an expert technical interviewer. Generate realistic, specific interview questions. Return ONLY valid JSON array.',
+      prompt, 1000
+    );
+    questions = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    currentQ = 0; answers = [];
+    sessionStartTime = Date.now();
+    totalTime = timePerQ;
+    startInterview();
+    btn.disabled=false;btn.innerHTML='🤖 Generate Interview Questions';
+  } catch(e) {
+    btn.disabled=false;btn.innerHTML='🤖 Generate Interview Questions';
+    showToast('❌ Failed to generate. Check API key or try again.');
+  }
+}
+
+let timePerQ = 120;
+
+function startInterview() {
+  document.getElementById('setupPanel').style.display='none';
+  document.getElementById('interviewPanel').style.display='block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if(currentQ >= questions.length){ endInterview(); return; }
+  const q = questions[currentQ];
+  const panel = document.getElementById('interviewPanel');
+  const pct = Math.round((currentQ/questions.length)*100);
+
+  panel.innerHTML = `
+    <div class="card">
+      <div class="q-header">
+        <div style="font-size:0.82rem;font-weight:600;color:var(--muted);">Question ${currentQ+1} of ${questions.length}</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="q-diff-badge ${q.difficulty}">${q.difficulty}</span>
+          <span style="font-size:0.75rem;background:rgba(108,99,255,0.1);color:var(--accent);padding:3px 9px;border-radius:6px;font-weight:600;">${q.category}</span>
+        </div>
+      </div>
+      <div class="q-progress-bar"><div class="q-progress-fill" style="width:${pct}%"></div></div>
+      <div class="q-card">
+        <div class="q-num">Question ${currentQ+1}</div>
+        <div class="q-text">${q.question}</div>
+      </div>
+      <div class="timer-wrap" style="margin:14px 0;">
+        <div class="timer" id="timerDisplay">--:--</div>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+        <button onclick="skipTimer()" style="padding:5px 12px;border:1.5px solid var(--border);border-radius:7px;background:none;font-family:inherit;font-size:0.75rem;cursor:pointer;color:var(--muted);">Skip Timer</button>
+      </div>
+      <div class="answer-area">
+        <textarea class="answer-textarea" id="answerText" placeholder="Type your answer here..."></textarea>
+        <div class="voice-controls">
+          <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤 Start Recording</button>
+          <span class="voice-status" id="voiceStatus">Voice input available</span>
+        </div>
+        <button class="submit-answer-btn" onclick="submitAnswer()">Submit Answer & Get Feedback →</button>
+      </div>
+      <div id="feedbackArea"></div>
+    </div>`;
+
+  startTimer();
+}
+
+// ── TIMER ──
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = totalTime;
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft<=0){clearInterval(timerInterval);autoSubmit();}
+  },1000);
+}
+
+function updateTimerDisplay() {
+  const m=Math.floor(timeLeft/60), s=timeLeft%60;
+  const el=document.getElementById('timerDisplay');
+  const fill=document.getElementById('timerFill');
+  if(!el)return;
+  el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  const pct=(timeLeft/totalTime)*100;
+  if(fill){fill.style.width=pct+'%';}
+  el.className='timer'+(timeLeft<30?' danger':timeLeft<60?' warning':'');
+  if(fill) fill.className='timer-fill'+(timeLeft<30?' danger':timeLeft<60?' warning':'');
+}
+
+function skipTimer(){ clearInterval(timerInterval); }
+function autoSubmit(){ if(!document.getElementById('feedbackArea')?.children.length) submitAnswer(); }
+
+// ── VOICE ──
+function toggleVoice() {
+  if(isRecording){ stopRecording(); return; }
+  startRecording();
+}
+
+function startRecording() {
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    showToast('⚠️ Voice not supported in this browser. Try Chrome.');return;
+  }
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous=true;recognition.interimResults=true;recognition.lang='en-US';
+  recognition.onstart=()=>{
+    isRecording=true;
+    document.getElementById('voiceBtn').className='voice-btn recording';
+    document.getElementById('voiceBtn').textContent='⏹ Stop Recording';
+    document.getElementById('voiceStatus').textContent='🔴 Recording...';
+  };
+  recognition.onresult=(e)=>{
+    let transcript='';
+    for(let i=e.resultIndex;i<e.results.length;i++) transcript+=e.results[i][0].transcript;
+    const existing=document.getElementById('answerText').value;
+    document.getElementById('answerText').value=existing+' '+transcript;
+  };
+  recognition.onerror=()=>stopRecording();
+  recognition.onend=()=>stopRecording();
+  recognition.start();
+}
+
+function stopRecording(){
+  isRecording=false;
+  recognition?.stop();
+  const btn=document.getElementById('voiceBtn');
+  if(btn){btn.className='voice-btn';btn.textContent='🎤 Start Recording';}
+  const vs=document.getElementById('voiceStatus');
+  if(vs) vs.textContent='Recording stopped';
+}
+
+// ── SUBMIT ANSWER ──
+async function submitAnswer() {
+  clearInterval(timerInterval);
+  stopRecording();
+  const answer = document.getElementById('answerText').value.trim();
+  if(!answer){showToast('⚠️ Please write or speak your answer first');return;}
+
+  const q = questions[currentQ];
+  const timeTaken = totalTime - timeLeft;
+  const btn = document.querySelector('.submit-answer-btn');
+  if(btn){btn.disabled=true;btn.textContent='🤖 Analysing answer...';}
+
+  const feedbackArea = document.getElementById('feedbackArea');
+  feedbackArea.innerHTML='<div class="loading-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>';
+
+  try {
+    const raw = await claude(
+      'You are an expert interview coach. Evaluate interview answers fairly and constructively. Return ONLY valid JSON.',
+      `Question: "${q.question}"
+Difficulty: ${q.difficulty}
+Category: ${q.category}
+Candidate's Answer: "${answer}"
+
+Evaluate this answer. Return ONLY valid JSON:
+{
+  "score": <number 1-10>,
+  "verdict": "Excellent|Good|Average|Poor",
+  "strengths": "<what was good, 1-2 sentences>",
+  "improvements": "<what to improve, 1-2 sentences>",
+  "idealAnswer": "<brief ideal answer outline, 2-3 sentences>"
+}`, 600
+    );
+    const fb = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const cls = fb.score>=8?'good':fb.score>=5?'ok':'bad';
+    answers.push({question:q.question,difficulty:q.difficulty,category:q.category,userAnswer:answer,feedback:`${fb.strengths} ${fb.improvements}`,idealAnswer:fb.idealAnswer,score:fb.score,timeTaken});
+
+    feedbackArea.innerHTML=`
+      <div class="feedback-card ${cls}">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+          <div class="feedback-score ${cls}">${fb.score}/10</div>
+          <div><div style="font-weight:700;font-size:0.9rem;">${fb.verdict}</div><div style="font-size:0.75rem;color:var(--muted);">Time: ${Math.floor(timeTaken/60)}:${(timeTaken%60).toString().padStart(2,'0')}</div></div>
+        </div>
+        <div style="font-size:0.8rem;font-weight:700;color:var(--green);margin-bottom:3px;">✅ Strengths</div>
+        <div class="feedback-text">${fb.strengths}</div>
+        <div style="font-size:0.8rem;font-weight:700;color:var(--warn);margin:10px 0 3px;">💡 Improve</div>
+        <div class="feedback-text">${fb.improvements}</div>
+        <div style="font-size:0.8rem;font-weight:700;color:var(--accent);margin:10px 0 3px;">🎯 Ideal Answer</div>
+        <div class="feedback-text">${fb.idealAnswer}</div>
+      </div>
+      <button class="next-btn" onclick="nextQuestion()">${currentQ+1<questions.length?`Next Question (${currentQ+2}/${questions.length}) →`:'Finish Interview 🎉'}</button>`;
+  } catch(e) {
+    feedbackArea.innerHTML=`<div class="feedback-card ok"><p>Could not get AI feedback. Check API key.</p></div><button class="next-btn" onclick="nextQuestion()">Next →</button>`;
+    answers.push({question:q.question,difficulty:q.difficulty,category:q.category,userAnswer:answer,feedback:'',score:5,timeTaken});
+  }
+}
+
+function nextQuestion(){ currentQ++; renderQuestion(); }
+
+// ── END INTERVIEW ──
+async function endInterview() {
+  clearInterval(timerInterval);
+  const duration = Math.round((Date.now()-sessionStartTime)/1000);
+  const avgScore = answers.length ? Math.round(answers.reduce((a,b)=>a+b.score,0)/answers.length*10)/10 : 0;
+  const grade = avgScore>=9?'Outstanding 🏆':avgScore>=7?'Great Job 🎉':avgScore>=5?'Good Effort 👍':'Keep Practising 💪';
+
+  // Save session
+  const jobTitle = document.getElementById('jobTitle').value.trim();
+  try {
+    await api('/sessions','POST',{jobTitle,jobDesc:document.getElementById('jobDesc').value.slice(0,500),answers,duration});
+    await loadSessions();
+  } catch(e) { allSessions.unshift({jobTitle,answers,avgScore,duration,createdAt:new Date()}); }
+
+  showPage('results');
+  document.getElementById('page-results').innerHTML = `
+    <div class="result-hero">
+      <div style="font-size:0.82rem;color:rgba(255,255,255,0.6);margin-bottom:4px;">Interview Complete</div>
+      <div class="result-score">${avgScore}/10</div>
+      <div class="result-grade">${grade}</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin-top:6px;">${jobTitle||'Interview'} · ${answers.length} questions</div>
+    </div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="result-stat-val">${answers.length}</div><div class="result-stat-lbl">Questions Answered</div></div>
+      <div class="result-stat"><div class="result-stat-val">${Math.floor(duration/60)}m ${duration%60}s</div><div class="result-stat-lbl">Total Duration</div></div>
+      <div class="result-stat"><div class="result-stat-val">${answers.filter(a=>a.score>=7).length}</div><div class="result-stat-lbl">Strong Answers</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Answer Review</div>
+      <div class="answer-review">
+        ${answers.map((a,i)=>{
+          const cls=a.score>=8?'good':a.score>=5?'ok':'bad';
+          const col=a.score>=8?'var(--green)':a.score>=5?'var(--warn)':'var(--red)';
+          return`<div class="ar-item">
+            <div class="ar-header" onclick="toggleReview(${i})">
+              <div class="ar-q">Q${i+1}: ${a.question.slice(0,80)}${a.question.length>80?'...':''}</div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="q-diff-badge ${a.difficulty}">${a.difficulty}</span>
+                <div class="ar-score" style="color:${col};">${a.score}/10</div>
+              </div>
+            </div>
+            <div class="ar-body" id="ar-${i}">
+              <div class="ar-label">Your Answer</div><div class="ar-content">${a.userAnswer||'—'}</div>
+              <div class="ar-label">Feedback</div><div class="ar-content">${a.feedback||'—'}</div>
+              ${a.idealAnswer?`<div class="ar-label">Ideal Answer</div><div class="ar-content">${a.idealAnswer}</div>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="restartInterview()" style="flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;">🔄 New Interview</button>
+      <button onclick="showPage('history')" style="flex:1;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;">📊 View Progress</button>
+    </div>`;
+  updateHomeStats();
+  renderSidebar();
+}
+
+function toggleReview(i){ document.getElementById('ar-'+i)?.classList.toggle('open'); }
+
+function restartInterview(){
+  questions=[];currentQ=0;answers=[];
+  document.getElementById('setupPanel').style.display='block';
+  document.getElementById('interviewPanel').style.display='none';
+  showPage('interview');
+}
+
+// ── ATS SCORER ──
+async function scoreATS() {
+  const resume = document.getElementById('resumeText').value.trim();
+  const jd = document.getElementById('atsJobDesc').value.trim();
+  if(!resume||!jd){showToast('⚠️ Paste both resume and job description');return;}
+  const btn=document.getElementById('atsBtn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner">⚙️</span> Analysing...';
+  try {
+    const raw = await claude(
+      'You are an ATS (Applicant Tracking System) expert. Analyse resumes against job descriptions. Return ONLY valid JSON.',
+      `Resume: ${resume.slice(0,2000)}
+Job Description: ${jd.slice(0,1000)}
+
+Analyse ATS compatibility. Return ONLY valid JSON:
+{
+  "score": <number 0-100>,
+  "verdict": "Excellent Match|Good Match|Average Match|Poor Match",
+  "matchedKeywords": ["keyword1","keyword2",...],
+  "missingKeywords": ["keyword1","keyword2",...],
+  "suggestions": ["suggestion1","suggestion2","suggestion3"],
+  "summary": "<2-3 sentence overall assessment>"
+}`, 800
+    );
+    const result = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const cls = result.score>=75?'high':result.score>=50?'mid':'low';
+    document.getElementById('atsResult').style.display='block';
+    document.getElementById('atsResult').innerHTML=`
+      <div class="card">
+        <div class="ats-result">
+          <div class="ats-score-circle ${cls}">${result.score}<div style="font-size:0.6rem;font-weight:400;">/ 100</div></div>
+          <div class="ats-details">
+            <div style="font-size:1rem;font-weight:700;margin-bottom:4px;">${result.verdict}</div>
+            <div style="font-size:0.83rem;color:var(--muted);line-height:1.6;">${result.summary}</div>
+          </div>
+        </div>
+        <div style="margin-top:18px;">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--green);margin-bottom:6px;">✅ Matched Keywords</div>
+          <div class="keyword-chips">${(result.matchedKeywords||[]).slice(0,15).map(k=>`<span class="chip match">${k}</span>`).join('')}</div>
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--red);margin:12px 0 6px;">❌ Missing Keywords</div>
+          <div class="keyword-chips">${(result.missingKeywords||[]).slice(0,15).map(k=>`<span class="chip miss">${k}</span>`).join('')}</div>
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin:12px 0 6px;">💡 Suggestions</div>
+          ${(result.suggestions||[]).map(s=>`<div style="padding:9px 13px;background:var(--paper);border-radius:8px;font-size:0.82rem;margin-bottom:6px;">• ${s}</div>`).join('')}
+        </div>
+      </div>`;
+  } catch(e) {
+    showToast('❌ Analysis failed. Check your API key.');
+  }
+  btn.disabled=false;btn.innerHTML='📊 Analyse Resume';
+}
+
+// ── SESSIONS & HISTORY ──
+async function loadSessions() {
+  try {
+    const sessions = await api('/sessions/my');
+    allSessions = sessions;
+  } catch(e) {}
+  renderSidebar();
+  updateHomeStats();
+}
+
+function renderSidebar() {
+  const el = document.getElementById('recentSessions');
+  if(!allSessions.length){el.innerHTML='<div style="color:var(--muted);font-size:0.78rem;padding:8px 14px;">No sessions yet</div>';return;}
+  el.innerHTML = allSessions.slice(0,5).map(s=>`
+    <div class="session-item">
+      <div class="si-title">${s.jobTitle||'Interview'}</div>
+      <div class="si-meta">
+        <span class="si-score" style="color:${s.avgScore>=7?'var(--green)':s.avgScore>=5?'var(--warn)':'var(--red)'};">${s.avgScore}/10</span>
+        <span>${new Date(s.createdAt).toLocaleDateString()}</span>
+      </div>
+    </div>`).join('');
+}
+
+function updateHomeStats() {
+  const total = allSessions.length;
+  const avg = total ? (allSessions.reduce((a,b)=>a+(b.avgScore||0),0)/total).toFixed(1) : '—';
+  const best = total ? Math.max(...allSessions.map(s=>s.avgScore||0)) : '—';
+  document.getElementById('totalSessions').textContent = total;
+  document.getElementById('avgScore').textContent = avg;
+  document.getElementById('bestScore').textContent = best;
+}
+
+function renderHistory() {
+  const grid = document.getElementById('historyGrid');
+  if(!allSessions.length){
+    grid.innerHTML='<div class="placeholder-state"><div class="ph-icon">📊</div><p>No sessions yet.<br>Complete your first interview to see progress!</p></div>';
+    return;
+  }
+  grid.innerHTML = allSessions.map(s=>{
+    const col=s.avgScore>=7?'var(--green)':s.avgScore>=5?'var(--warn)':'var(--red)';
+    return`<div class="history-card">
+      <div class="hc-title">${s.jobTitle||'Interview Session'}</div>
+      <div class="hc-meta">${new Date(s.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+      <div class="hc-score" style="color:${col};">${s.avgScore}/10</div>
+      <div class="hc-stats">
+        <span class="hc-stat">📝 ${s.answers?.length||0} questions</span>
+        ${s.duration?`<span class="hc-stat">⏱ ${Math.floor(s.duration/60)}m</span>`:''}
+        <span class="hc-stat" style="color:${col};">${s.avgScore>=7?'✅ Strong':s.avgScore>=5?'👍 Good':'📚 Practice'}</span>
+      </div>
+    </div>`;
+  }).join('');
+  drawProgressChart();
+}
+
+function drawProgressChart() {
+  const canvas = document.getElementById('progressChart');
+  if(!canvas||!allSessions.length) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth||600, H=80;
+  canvas.width=W;canvas.height=H;
+  ctx.clearRect(0,0,W,H);
+  const sessions = [...allSessions].reverse().slice(-10);
+  const pad=30, gW=W-pad*2;
+  // Grid
+  ctx.strokeStyle='#e0ddd6';ctx.lineWidth=1;
+  [0,5,10].forEach(v=>{
+    const y=H-pad-(v/10)*(H-pad*1.5);
+    ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
+    ctx.fillStyle='#999';ctx.font='9px Space Grotesk';ctx.fillText(v,2,y+3);
+  });
+  // Line
+  const pts=sessions.map((s,i)=>({x:pad+i*(gW/(sessions.length-1||1)),y:H-pad-(s.avgScore/10)*(H-pad*1.5)}));
+  if(pts.length>1){
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+    pts.forEach(p=>ctx.lineTo(p.x,p.y));
+    ctx.strokeStyle='#6c63ff';ctx.lineWidth=2;ctx.stroke();
+  }
+  // Dots
+  pts.forEach(p=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);
+    ctx.fillStyle='#6c63ff';ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();
+  });
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── INIT ──
+function init(){
+  loadTheme();
+  const savedUser=localStorage.getItem('aic_user');
+  if(savedUser){try{loginUser(JSON.parse(savedUser));}catch(e){localStorage.removeItem('aic_user');}}
+}
+init();
+</script>
+</body>
+</html>
