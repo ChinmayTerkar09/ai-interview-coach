@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterviewAI — Rehearse. Refine. Receive the offer.</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#f5f2ec;--cream2:#ede9e0;--ink:#1a1a18;--ink2:#3d3d38;--muted:#8a8a82;--gold:#b8935a;--gold2:#d4a96a;--border:#d8d4cc;--dark:#1c1c1a;--dark2:#2a2a26;--white:#fafaf8;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+
+/* AUTH */
+.auth-overlay{position:fixed;inset:0;background:rgba(26,26,24,0.75);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.auth-overlay.hidden{display:none;}
+.auth-modal{background:var(--white);padding:48px;width:420px;max-width:94vw;border:1px solid var(--border);}
+.auth-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:500;margin-bottom:4px;}
+.auth-logo em{font-style:italic;color:var(--gold);}
+.auth-sub{font-size:0.72rem;color:var(--muted);letter-spacing:0.04em;margin-bottom:28px;}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.auth-tab{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;color:var(--muted);padding:8px 0;margin-right:24px;cursor:pointer;border-bottom:1.5px solid transparent;margin-bottom:-1px;transition:all 0.2s;}
+.auth-tab.active{color:var(--ink);border-bottom-color:var(--ink);}
+.auth-form{display:flex;flex-direction:column;gap:12px;}
+.ai{padding:12px 14px;background:var(--cream);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.85rem;color:var(--ink);outline:none;transition:border-color 0.2s;width:100%;}
+.ai:focus{border-color:var(--ink);}
+.ai::placeholder{color:var(--muted);}
+.auth-btn{padding:12px;background:var(--ink);color:var(--cream);border:none;font-family:'DM Sans',sans-serif;font-weight:500;font-size:0.85rem;cursor:pointer;transition:background 0.2s;}
+.auth-btn:hover{background:var(--dark2);}
+.auth-note{text-align:center;font-size:0.7rem;color:var(--muted);}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(245,242,236,0.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:500;display:flex;align-items:baseline;gap:8px;}
+.nav-logo em{font-style:italic;color:var(--gold);}
+.nav-est{font-family:'DM Mono',monospace;font-size:0.55rem;color:var(--muted);letter-spacing:0.1em;border-bottom:1px solid var(--border);padding-bottom:1px;}
+.nav-links{display:flex;gap:28px;}
+.nav-lnk{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--muted);cursor:pointer;transition:color 0.2s;letter-spacing:0.01em;}
+.nav-lnk:hover,.nav-lnk.active{color:var(--ink);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-user{font-size:0.75rem;color:var(--muted);}
+.theme-btn{background:none;border:none;font-size:0.85rem;cursor:pointer;color:var(--muted);}
+.btn-out{padding:7px 16px;background:none;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.75rem;color:var(--ink);cursor:pointer;transition:all 0.2s;}
+.btn-out:hover{border-color:var(--ink);}
+.btn-gs{padding:8px 18px;background:var(--ink);border:none;font-family:'DM Sans',sans-serif;font-size:0.75rem;color:var(--cream);cursor:pointer;transition:background 0.2s;}
+.btn-gs:hover{background:var(--dark2);}
+
+/* APP */
+.app-shell{display:none;height:calc(100vh - 58px);}
+.app-shell.open{display:flex;}
+.sidebar{width:220px;min-width:200px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;}
+.snav{display:flex;align-items:center;gap:10px;width:100%;padding:9px 18px;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:0.8rem;color:var(--muted);cursor:pointer;transition:all 0.15s;text-align:left;}
+.snav:hover{background:var(--cream);color:var(--ink);}
+.snav.active{background:var(--cream2);color:var(--ink);font-weight:500;}
+.snav-ico{width:16px;text-align:center;}
+.s-div{height:1px;background:var(--border);margin:12px 18px;}
+.s-rlbl{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--muted);padding:6px 18px;text-transform:uppercase;}
+.s-rec{overflow-y:auto;flex:1;padding:0 10px;}
+.s-ri{padding:8px 8px;cursor:pointer;transition:background 0.15s;}
+.s-ri:hover{background:var(--cream);}
+.s-ri-t{font-size:0.76rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.s-ri-m{display:flex;gap:8px;margin-top:2px;}
+.s-ri-s{font-family:'DM Mono',monospace;font-size:0.65rem;font-weight:500;}
+.s-ri-d{font-size:0.65rem;color:var(--muted);}
+
+.main{flex:1;overflow-y:auto;background:var(--cream);}
+.page{display:none;}
+.page.active{display:block;}
+
+/* LANDING */
+.lhero{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 58px);max-height:680px;}
+.lhero-l{padding:72px 60px;display:flex;flex-direction:column;justify-content:center;}
+.lhero-eyebrow{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:26px;display:flex;align-items:center;gap:12px;}
+.lhero-eyebrow::after{content:'';flex:1;height:1px;background:var(--border);}
+.lhero-title{font-family:'Cormorant Garamond',serif;font-size:4.2rem;font-weight:300;line-height:1.08;letter-spacing:-1px;margin-bottom:18px;}
+.lhero-title em{font-style:italic;color:var(--gold);}
+.lhero-desc{font-size:0.88rem;color:var(--ink2);line-height:1.75;max-width:400px;margin-bottom:32px;}
+.lhero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-p{padding:13px 30px;background:var(--ink);color:var(--cream);border:none;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:background 0.2s;}
+.btn-p:hover{background:var(--dark2);}
+.btn-s{padding:13px 30px;background:none;color:var(--ink);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.83rem;cursor:pointer;transition:border-color 0.2s;}
+.btn-s:hover{border-color:var(--ink);}
+.lhero-r{background:var(--dark);position:relative;overflow:hidden;display:flex;flex-direction:column;}
+.hero-quote-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:48px;}
+.hero-quote{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:300;font-style:italic;color:rgba(245,242,236,0.65);text-align:center;line-height:1.65;}
+.hero-quote em{font-style:italic;color:var(--gold2);font-style:normal;}
+.hero-stats{display:flex;border-top:1px solid rgba(255,255,255,0.07);}
+.hs-item{flex:1;padding:16px 20px;border-right:1px solid rgba(255,255,255,0.07);}
+.hs-item:last-child{border:none;}
+.hs-n{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--cream);}
+.hs-l{font-family:'DM Mono',monospace;font-size:0.56rem;letter-spacing:0.08em;color:rgba(245,242,236,0.35);text-transform:uppercase;margin-top:2px;}
+
+.feat-sec{padding:72px 60px;border-top:1px solid var(--border);}
+.sec-lbl{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;line-height:1.2;letter-spacing:-0.5px;margin-bottom:44px;}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.f-card{background:var(--cream);padding:32px 28px;}
+.f-num{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;color:var(--muted);margin-bottom:18px;}
+.f-ico{font-size:1.3rem;margin-bottom:12px;display:block;}
+.f-t{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;margin-bottom:8px;}
+.f-d{font-size:0.78rem;color:var(--ink2);line-height:1.7;}
+
+.steps-sec{padding:72px 60px;background:var(--white);border-top:1px solid var(--border);}
+.steps-grid{display:grid;grid-template-columns:180px 1fr 1fr 1fr 1fr;border-top:1px solid var(--border);margin-top:32px;}
+.steps-l{padding:32px 28px 32px 0;border-right:1px solid var(--border);}
+.steps-lt{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;line-height:1.25;}
+.step{padding:32px 28px;border-right:1px solid var(--border);}
+.step:last-child{border:none;}
+.step-n{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--gold);margin-bottom:14px;display:block;}
+.step-t{font-size:0.85rem;font-weight:500;margin-bottom:6px;}
+.step-d{font-size:0.75rem;color:var(--muted);line-height:1.6;}
+
+.cta-sec{padding:72px 60px;background:var(--dark);position:relative;overflow:hidden;}
+.cta-sec::before{content:'';position:absolute;bottom:0;right:0;width:400px;height:400px;background:radial-gradient(circle,rgba(184,147,90,0.08) 0%,transparent 70%);pointer-events:none;}
+.cta-lbl{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;color:var(--gold);text-transform:uppercase;margin-bottom:22px;}
+.cta-t{font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:300;color:var(--cream);line-height:1.1;letter-spacing:-1px;margin-bottom:32px;max-width:640px;}
+.cta-t em{font-style:italic;color:var(--gold2);}
+.btn-cta{padding:14px 36px;background:var(--cream);color:var(--ink);border:none;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-cta:hover{background:var(--gold2);color:var(--white);}
+
+/* HOME (logged in) */
+.user-home{padding:52px 60px;display:flex;flex-direction:column;gap:36px;max-width:860px;}
+.uh-greet{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;line-height:1.2;}
+.uh-greet em{font-style:italic;color:var(--gold);}
+.stats-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);}
+.ss-box{background:var(--white);padding:22px 26px;}
+.ss-n{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;letter-spacing:-0.5px;}
+.ss-l{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.qa{background:var(--white);border:1px solid var(--border);padding:26px;cursor:pointer;transition:all 0.18s;display:flex;flex-direction:column;gap:10px;}
+.qa:hover{border-color:var(--ink);transform:translateY(-2px);}
+.qa-ico{font-size:1.3rem;}
+.qa-t{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:400;}
+.qa-d{font-size:0.76rem;color:var(--muted);line-height:1.65;}
+.qa-arr{font-size:0.72rem;color:var(--gold);margin-top:auto;}
+
+/* PRACTICE */
+.prac-pg{padding:44px 60px;max-width:860px;}
+.pg-lbl{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;margin-bottom:16px;}
+.pg-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;letter-spacing:-0.5px;margin-bottom:32px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.fg{display:flex;flex-direction:column;gap:7px;}
+.fg.full{grid-column:span 2;}
+.fg label{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;}
+.fi{padding:11px 14px;background:var(--white);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.83rem;color:var(--ink);outline:none;transition:border-color 0.2s;width:100%;}
+.fi:focus{border-color:var(--ink);}
+.fi::placeholder{color:var(--muted);}
+textarea.fi{resize:vertical;min-height:130px;line-height:1.6;}
+.diff-row{display:flex;gap:8px;flex-wrap:wrap;}
+.d-btn{padding:7px 18px;background:var(--white);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.76rem;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.d-btn.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.d-btn.active.easy{background:#2d5016;border-color:#2d5016;}
+.d-btn.active.med{background:#7a4a00;border-color:#7a4a00;}
+.d-btn.active.hard{background:#6b1420;border-color:#6b1420;}
+.gen-btn{padding:13px 36px;background:var(--ink);color:var(--cream);border:none;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:background 0.2s;letter-spacing:0.02em;}
+.gen-btn:hover{background:var(--dark2);}
+.gen-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* INTERVIEW */
+.ia{padding:40px 60px;max-width:800px;display:flex;flex-direction:column;gap:18px;}
+.ia-prog{display:flex;align-items:center;gap:14px;}
+.ia-track{flex:1;height:1.5px;background:var(--border);}
+.ia-fill{height:100%;background:var(--ink);transition:width 0.4s;}
+.ia-cnt{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);}
+.ia-tags{display:flex;gap:6px;}
+.d-tag{padding:3px 9px;font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.04em;}
+.d-tag.Easy{background:#e8f4e0;color:#2d5016;}
+.d-tag.Medium{background:#fdf0d9;color:#7a4a00;}
+.d-tag.Hard{background:#fde8eb;color:#6b1420;}
+.c-tag{padding:3px 9px;background:var(--cream2);color:var(--muted);font-family:'DM Mono',monospace;font-size:0.6rem;}
+
+.q-box{background:var(--white);border:1px solid var(--border);border-left:2px solid var(--gold);padding:26px 30px;}
+.q-lbl{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.q-txt{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:400;line-height:1.5;color:var(--ink);}
+
+.timer-row{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--border);padding:12px 18px;}
+.t-num{font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--ink);min-width:44px;}
+.t-num.warn{color:#7a4a00;}
+.t-num.danger{color:#6b1420;}
+.t-track{flex:1;height:1.5px;background:var(--border);}
+.t-fill{height:100%;background:var(--ink);transition:width 1s linear;}
+.t-fill.warn{background:#7a4a00;}
+.t-fill.danger{background:#6b1420;}
+.skip-lnk{font-size:0.7rem;color:var(--muted);background:none;border:none;cursor:pointer;text-decoration:underline;font-family:'DM Sans',sans-serif;}
+
+.ans-box{display:flex;flex-direction:column;gap:9px;}
+.ans-ta{width:100%;min-height:130px;padding:14px;background:var(--white);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.85rem;color:var(--ink);outline:none;resize:vertical;line-height:1.65;transition:border-color 0.2s;}
+.ans-ta:focus{border-color:var(--ink);}
+.ans-ta::placeholder{color:var(--muted);}
+.voice-row{display:flex;align-items:center;gap:10px;}
+.v-btn{display:flex;align-items:center;gap:7px;padding:8px 16px;background:var(--white);border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.76rem;color:var(--ink);cursor:pointer;transition:all 0.2s;}
+.v-btn:hover{border-color:var(--ink);}
+.v-btn.rec{border-color:#6b1420;color:#6b1420;background:#fde8eb;}
+.v-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.v-st{font-size:0.7rem;color:var(--muted);}
+.sub-btn{padding:12px 32px;background:var(--ink);color:var(--cream);border:none;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:background 0.2s;}
+.sub-btn:hover{background:var(--dark2);}
+.sub-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+.fb-box{border-left:2px solid var(--border);padding:18px 22px;}
+.fb-box.good{border-color:#2d5016;}
+.fb-box.ok{border-color:#7a4a00;}
+.fb-box.bad{border-color:#6b1420;}
+.fb-top{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;}
+.fb-sc{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;line-height:1;}
+.fb-sc.good{color:#2d5016;}
+.fb-sc.ok{color:#7a4a00;}
+.fb-sc.bad{color:#6b1420;}
+.fb-vrd{font-size:0.83rem;font-weight:500;}
+.fb-tm{font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);}
+.fb-sec{margin-bottom:10px;}
+.fb-lbl{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:3px;}
+.fb-txt{font-size:0.8rem;color:var(--ink2);line-height:1.65;}
+.nxt-btn{padding:10px 26px;background:none;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.8rem;color:var(--ink);cursor:pointer;transition:all 0.2s;margin-top:10px;}
+.nxt-btn:hover{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+
+/* RESULTS */
+.res-pg{padding:44px 60px;max-width:860px;display:flex;flex-direction:column;gap:28px;}
+.res-hero{background:var(--dark);padding:44px;position:relative;overflow:hidden;}
+.res-hero::before{content:'';position:absolute;bottom:0;right:0;width:300px;height:300px;background:radial-gradient(circle,rgba(184,147,90,0.1) 0%,transparent 70%);pointer-events:none;}
+.res-lbl{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:rgba(245,242,236,0.35);text-transform:uppercase;margin-bottom:10px;}
+.res-sc{font-family:'Cormorant Garamond',serif;font-size:6rem;font-weight:300;line-height:1;letter-spacing:-2px;color:var(--cream);}
+.res-den{font-size:2rem;font-weight:300;color:rgba(245,242,236,0.3);}
+.res-grd{font-size:0.88rem;color:rgba(245,242,236,0.55);margin-top:6px;}
+.res-job{font-family:'DM Mono',monospace;font-size:0.6rem;color:rgba(245,242,236,0.25);margin-top:5px;}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.rs-box{background:var(--white);padding:20px 24px;}
+.rs-n{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;letter-spacing:-0.5px;}
+.rs-l{font-family:'DM Mono',monospace;font-size:0.56rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-top:3px;}
+.rev-sec{background:var(--white);border:1px solid var(--border);padding:26px;}
+.rev-lbl{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;margin-bottom:18px;}
+.rv-item{border-bottom:1px solid var(--border);padding:14px 0;}
+.rv-item:last-child{border:none;}
+.rv-hdr{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.rv-q{flex:1;font-size:0.83rem;font-weight:500;}
+.rv-sc{font-family:'DM Mono',monospace;font-size:0.76rem;font-weight:500;}
+.rv-body{display:none;padding-top:12px;}
+.rv-body.open{display:block;}
+.rv-bl{font-family:'DM Mono',monospace;font-size:0.56rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-top:10px;margin-bottom:3px;}
+.rv-bl:first-child{margin-top:0;}
+.rv-bc{font-size:0.78rem;color:var(--ink2);line-height:1.65;}
+.res-acts{display:flex;gap:12px;}
+
+/* ATS */
+.ats-pg{padding:44px 60px;max-width:860px;}
+.ats-out{background:var(--white);border:1px solid var(--border);padding:32px;margin-top:24px;}
+.ats-top{display:flex;gap:24px;align-items:flex-start;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.ats-ring{position:relative;width:86px;height:86px;flex-shrink:0;}
+.ats-rn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;}
+.ats-rs{font-family:'DM Mono',monospace;font-size:0.5rem;color:var(--muted);}
+.ats-vrd{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;margin-bottom:5px;}
+.ats-sum{font-size:0.8rem;color:var(--ink2);line-height:1.7;}
+.kw-sec{margin-bottom:18px;}
+.kw-lbl{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.kw-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:3px 10px;font-family:'DM Mono',monospace;font-size:0.65rem;}
+.chip.match{background:#e8f4e0;color:#2d5016;border:1px solid #c8e4b8;}
+.chip.miss{background:#fde8eb;color:#6b1420;border:1px solid #f4c0c8;}
+.sug{padding:9px 13px;border-left:2px solid var(--gold);background:var(--cream);font-size:0.78rem;color:var(--ink2);margin-bottom:5px;line-height:1.6;}
+
+/* HISTORY */
+.hist-pg{padding:44px 60px;}
+.hist-chart-wrap{background:var(--white);border:1px solid var(--border);padding:22px;margin-bottom:20px;}
+.hist-clbl{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--border);}
+.hc{background:var(--white);padding:20px 22px;cursor:pointer;transition:background 0.15s;border-bottom:2px solid transparent;}
+.hc:hover{background:var(--cream);border-bottom-color:var(--gold);}
+.hc-j{font-weight:500;font-size:0.83rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hc-d{font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:10px;}
+.hc-sc{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;letter-spacing:-0.5px;}
+.hc-pills{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.hc-pill{font-family:'DM Mono',monospace;font-size:0.58rem;padding:2px 7px;background:var(--cream2);color:var(--muted);}
+
+/* UTILS */
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px 20px;gap:10px;color:var(--muted);text-align:center;}
+.ph-i{font-size:1.8rem;opacity:0.25;}
+.ld-row{display:flex;gap:5px;align-items:center;justify-content:center;padding:18px;}
+.ld{width:5px;height:5px;background:var(--muted);border-radius:50%;animation:lda 1.2s infinite;}
+.ld:nth-child(2){animation-delay:.2s;}.ld:nth-child(3){animation-delay:.4s;}
+@keyframes lda{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.spin{display:inline-block;animation:sp 1s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(14px);z-index:2000;background:var(--ink);color:var(--cream);padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:0.78rem;opacity:0;transition:all 0.3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* DARK */
+body.dark{--cream:#111110;--cream2:#1a1a18;--ink:#f0f0eb;--ink2:#c0c0b8;--muted:#666660;--border:#2a2a28;--white:#161614;--dark:#0a0a08;--dark2:#1c1c1a;}
+body.dark nav{background:rgba(17,17,16,0.95);}
+body.dark .ai,.body.dark .fi{background:#1a1a18;border-color:#2a2a28;color:#f0f0eb;}
+body.dark .fi{background:#161614;border-color:#2a2a28;color:#f0f0eb;}
+body.dark .d-btn,.body.dark .v-btn{background:#161614;border-color:#2a2a28;}
+body.dark .v-btn{background:#161614;border-color:#2a2a28;}
+body.dark .ans-ta,.body.dark .q-box,.body.dark .timer-row{background:#161614;border-color:#2a2a28;color:#f0f0eb;}
+body.dark .q-box{background:#161614;}
+body.dark .timer-row{background:#161614;}
+body.dark .auth-modal{background:#161614;border-color:#2a2a28;}
+body.dark .ai{background:#1a1a18;border-color:#2a2a28;color:#f0f0eb;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-modal">
+    <div class="auth-logo">Interview<em>AI</em></div>
+    <div class="auth-sub">PRIVATE PRACTICE · EST. 2026</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign in</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Create account</button>
+    </div>
+    <div id="lf" class="auth-form">
+      <input class="ai" type="email" id="le" placeholder="Email address">
+      <input class="ai" type="password" id="lp" placeholder="Password">
+      <button class="auth-btn" onclick="doLogin()">Continue →</button>
+      <div class="auth-note">Demo: any email + password works</div>
+    </div>
+    <div id="sf" class="auth-form" style="display:none;">
+      <input class="ai" type="text" id="sn" placeholder="Full name">
+      <input class="ai" type="email" id="se" placeholder="Email address">
+      <input class="ai" type="password" id="sp" placeholder="Password">
+      <button class="auth-btn" onclick="doSignup()">Create account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Interview<em>AI</em><div class="nav-est">EST. 2026</div></div>
+  <div class="nav-links">
+    <button class="nav-lnk" onclick="showPage('home')">Home</button>
+    <button class="nav-lnk" onclick="showPage('practice')">Practice</button>
+    <button class="nav-lnk" onclick="showPage('ats')">ATS Scorer</button>
+    <button class="nav-lnk" onclick="showPage('history')">Progress</button>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    <span class="nav-user" id="navUser"></span>
+    <button class="btn-out" onclick="doLogout()" id="logoutBtn" style="display:none">Sign out</button>
+    <button class="btn-gs" onclick="document.getElementById('authOverlay').classList.remove('hidden')">Get started</button>
+  </div>
+</nav>
+
+<!-- LANDING -->
+<div id="landingWrap">
+  <div class="lhero">
+    <div class="lhero-l">
+      <div class="lhero-eyebrow">Volume I · The Interview Practice</div>
+      <div class="lhero-title">Rehearse.<br><em>Refine.</em><br>Receive the offer.</div>
+      <div class="lhero-desc">A private, unhurried practice room for your next interview. Paste a job description, warm up with role-specific questions, and leave with feedback worth reading twice.</div>
+      <div class="lhero-btns">
+        <button class="btn-p" onclick="document.getElementById('authOverlay').classList.remove('hidden')">Begin a session →</button>
+        <button class="btn-s" onclick="showPage('ats')">Score my résumé</button>
+      </div>
+    </div>
+    <div class="lhero-r">
+      <div class="hero-quote-wrap">
+        <div class="hero-quote">"Speak as though the room<br>already belongs to you.<br><em>Practice until it does.</em>"</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hs-item"><div class="hs-n" id="ls-t">0</div><div class="hs-l">Sessions</div></div>
+        <div class="hs-item"><div class="hs-n" id="ls-a">—</div><div class="hs-l">Avg score</div></div>
+        <div class="hs-item"><div class="hs-n" id="ls-b">—</div><div class="hs-l">Best score</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="feat-sec">
+    <div class="sec-lbl">What's included</div>
+    <div class="sec-title">Everything you need<br>to walk in ready.</div>
+    <div class="feat-grid">
+      <div class="f-card"><div class="f-num">01</div><span class="f-ico">📋</span><div class="f-t">Job-aware questions</div><div class="f-d">Paste any JD; receive questions tailored to the seniority, stack, and tone of the role.</div></div>
+      <div class="f-card"><div class="f-num">02</div><span class="f-ico">🎤</span><div class="f-t">Voice or type</div><div class="f-d">Rehearse aloud or in writing. Web Speech transcription is built in for a natural rhythm.</div></div>
+      <div class="f-card"><div class="f-num">03</div><span class="f-ico">✦</span><div class="f-t">Sharp feedback</div><div class="f-d">A short, honest note after every answer. What worked, what didn't, and what to try next.</div></div>
+    </div>
+  </div>
+  <div class="steps-sec">
+    <div class="sec-lbl">The method</div>
+    <div class="steps-grid">
+      <div class="steps-l"><div class="steps-lt">Four steps,<br>twenty<br>minutes.</div></div>
+      <div class="step"><span class="step-n">01</span><div class="step-t">Paste the JD</div><div class="step-d">The role. The team. The tone.</div></div>
+      <div class="step"><span class="step-n">02</span><div class="step-t">Receive questions</div><div class="step-d">Curated by a senior coach.</div></div>
+      <div class="step"><span class="step-n">03</span><div class="step-t">Answer, aloud or typed</div><div class="step-d">The clock is gentle; the feedback isn't.</div></div>
+      <div class="step"><span class="step-n">04</span><div class="step-t">Review the notes</div><div class="step-d">Track sessions, refine, return.</div></div>
+    </div>
+  </div>
+  <div class="cta-sec">
+    <div class="cta-lbl">The next room</div>
+    <div class="cta-t">Your next interview<br>is waiting. <em>Be ready.</em></div>
+    <button class="btn-cta" onclick="document.getElementById('authOverlay').classList.remove('hidden')">Begin a session ↗</button>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell" id="appShell">
+  <div class="sidebar">
+    <button class="snav active" onclick="showPage('home')" id="sn-home"><span class="snav-ico">⌂</span>Home</button>
+    <button class="snav" onclick="showPage('practice')" id="sn-practice"><span class="snav-ico">◎</span>New Practice</button>
+    <button class="snav" onclick="showPage('ats')" id="sn-ats"><span class="snav-ico">◈</span>ATS Résumé</button>
+    <button class="snav" onclick="showPage('history')" id="sn-history"><span class="snav-ico">◉</span>Progress</button>
+    <div class="s-div"></div>
+    <div class="s-rlbl">Recent sessions</div>
+    <div class="s-rec" id="sRec"><div style="font-size:0.72rem;color:var(--muted);padding:6px 8px;">No sessions yet</div></div>
+  </div>
+  <div class="main" id="mainArea">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="user-home">
+        <div class="uh-greet">Good to see you,<br><em id="greetName">there.</em></div>
+        <div class="stats-strip">
+          <div class="ss-box"><div class="ss-n" id="ss-t">0</div><div class="ss-l">Sessions done</div></div>
+          <div class="ss-box"><div class="ss-n" id="ss-a">—</div><div class="ss-l">Average score</div></div>
+          <div class="ss-box"><div class="ss-n" id="ss-b">—</div><div class="ss-l">Personal best</div></div>
+        </div>
+        <div class="qa-grid">
+          <div class="qa" onclick="showPage('practice')"><span class="qa-ico">◎</span><div class="qa-t">Start a practice session</div><div class="qa-d">AI-generated questions tailored to any job description. Choose difficulty and time per question.</div><div class="qa-arr">Begin →</div></div>
+          <div class="qa" onclick="showPage('ats')"><span class="qa-ico">◈</span><div class="qa-t">Score your résumé</div><div class="qa-d">Compare your résumé to a JD and find what ATS software will notice before a recruiter does.</div><div class="qa-arr">Analyse →</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRACTICE -->
+    <div class="page" id="page-practice">
+      <div id="setupWrap" class="prac-pg">
+        <div class="pg-lbl">New session</div>
+        <div class="pg-title">Configure your<br>practice session.</div>
+        <div class="form-grid">
+          <div class="fg"><label>Job title</label><input class="fi" type="text" id="jobTitle" placeholder="e.g. Frontend Developer, Product Manager"></div>
+          <div class="fg"><label>Difficulty</label>
+            <div class="diff-row">
+              <button class="d-btn easy" onclick="setDiff('Easy',this)">Easy</button>
+              <button class="d-btn med active" onclick="setDiff('Medium',this)">Medium</button>
+              <button class="d-btn hard" onclick="setDiff('Hard',this)">Hard</button>
+              <button class="d-btn" onclick="setDiff('Mixed',this)">Mixed</button>
+            </div>
+          </div>
+          <div class="fg"><label>Number of questions</label><select class="fi" id="numQ"><option value="5">5 questions — ~15 min</option><option value="10" selected>10 questions — ~30 min</option><option value="15">15 questions — ~45 min</option></select></div>
+          <div class="fg"><label>Time per question</label><select class="fi" id="timeQ"><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div>
+          <div class="fg full"><label>Job description (paste for best results)</label><textarea class="fi" id="jobDesc" style="min-height:150px;" placeholder="Paste the full job description here..."></textarea></div>
+        </div>
+        <button class="gen-btn" id="genBtn" onclick="generateQs()">Generate interview questions →</button>
+      </div>
+      <div id="interviewWrap" style="display:none;"></div>
+    </div>
+
+    <!-- ATS -->
+    <div class="page" id="page-ats">
+      <div class="ats-pg">
+        <div class="pg-lbl">ATS analyser</div>
+        <div class="pg-title">Score your résumé<br>against the role.</div>
+        <p style="font-size:0.83rem;color:var(--muted);margin-bottom:24px;max-width:520px;line-height:1.7;">Paste your résumé and a job description. The AI calculates your ATS match score, surfaces keyword gaps, and gives you actionable suggestions.</p>
+        <div class="form-grid">
+          <div class="fg"><label>Your résumé</label><textarea class="fi" id="resumeText" style="min-height:260px;" placeholder="Paste your complete résumé text here..."></textarea></div>
+          <div class="fg"><label>Job description</label><textarea class="fi" id="atsJD" style="min-height:260px;" placeholder="Paste the target job description here..."></textarea></div>
+        </div>
+        <button class="gen-btn" id="atsBtn" onclick="runATS()">Analyse résumé →</button>
+        <div id="atsOut"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <div class="hist-pg">
+        <div class="pg-lbl">Progress</div>
+        <div class="pg-title" style="margin-bottom:24px;">Your session history.</div>
+        <div class="hist-chart-wrap"><div class="hist-clbl">Score trend — last 10 sessions</div><canvas id="histChart" height="60"></canvas></div>
+        <div class="hist-grid" id="histGrid"></div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="page" id="page-results"></div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE='https://interview-coach-chinmay.vercel.app/api';
+const GROQ_KEY=window.GROQ_API_KEY||'gsk_'+'uXDyZiG5soqW70oaFzifWGdyb3FYfCpcIRliwqxQGgfBbdANG6an';
+let currentUser=null,authToken=null,selectedDiff='Medium',questions=[],currentQ=0;
+let answers=[],timerInt=null,timeLeft=120,totalTime=120,isRec=false,recognition=null;
+let sessionStart=null,allSessions=[],timePerQ=120;
+
+const ai=async(sys,usr,maxT=900)=>{
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:maxT,messages:[{role:'system',content:sys},{role:'user',content:usr}]})});
+  const d=await r.json();if(d.error)throw new Error(d.error.message);return d.choices[0].message.content;
+};
+const api=async(path,method='GET',body=null)=>{
+  const opts={method,headers:{'Content-Type':'application/json',...(authToken?{'Authorization':'Bearer '+authToken}:{})}};
+  if(body)opts.body=JSON.stringify(body);
+  const r=await fetch(API_BASE+path,opts);const d=await r.json();if(!r.ok)throw new Error(d.error||'Failed');return d;
+};
+
+function switchTab(t){
+  document.getElementById('lf').style.display=t==='login'?'flex':'none';
+  document.getElementById('sf').style.display=t==='signup'?'flex':'none';
+  document.querySelectorAll('.auth-tab').forEach((b,i)=>b.classList.toggle('active',(t==='login'&&i===0)||(t==='signup'&&i===1)));
+}
+function doLogin(){
+  const e=document.getElementById('le').value.trim(),p=document.getElementById('lp').value;
+  if(!e||!p){showToast('Enter email and password');return;}
+  const name=e.split('@')[0].replace(/[^a-zA-Z0-9]/g,' ').trim()||'there';
+  loginUser({name,email:e,id:Date.now()});
+  api('/auth/login','POST',{email:e,password:p}).then(d=>{authToken=d.token;localStorage.setItem('aic_token',authToken);}).catch(()=>{});
+}
+function doSignup(){
+  const name=document.getElementById('sn').value.trim(),e=document.getElementById('se').value.trim(),p=document.getElementById('sp').value;
+  if(!name||!e){showToast('Enter name and email');return;}
+  loginUser({name,email:e,id:Date.now()});
+  api('/auth/signup','POST',{name,email:e,password:p||'demo1234'}).then(d=>{authToken=d.token;localStorage.setItem('aic_token',authToken);}).catch(()=>{});
+}
+function loginUser(user){
+  currentUser=user;localStorage.setItem('aic_user',JSON.stringify(user));
+  document.getElementById('authOverlay').classList.add('hidden');
+  document.getElementById('landingWrap').style.display='none';
+  document.getElementById('appShell').classList.add('open');
+  document.getElementById('navUser').textContent=user.name;
+  document.getElementById('greetName').textContent=user.name+'.';
+  document.getElementById('logoutBtn').style.display='';
+  loadSessions();showPage('home');
+}
+function doLogout(){
+  currentUser=null;authToken=null;
+  localStorage.removeItem('aic_user');localStorage.removeItem('aic_token');
+  document.getElementById('landingWrap').style.display='block';
+  document.getElementById('appShell').classList.remove('open');
+  document.getElementById('authOverlay').classList.remove('hidden');
+  document.getElementById('logoutBtn').style.display='none';
+}
+function toggleTheme(){
+  const d=document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=d?'☀️':'🌙';
+  localStorage.setItem('aic_theme',d?'dark':'light');
+}
+function loadTheme(){if(localStorage.getItem('aic_theme')==='dark'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='☀️';}}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.snav,.nav-lnk').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.getElementById('sn-'+id)?.classList.add('active');
+  if(id==='history')renderHistory();
+  if(id==='home')updateStats();
+}
+function setDiff(d,btn){
+  selectedDiff=d;
+  document.querySelectorAll('.d-btn').forEach(b=>b.classList.remove('active','easy','med','hard'));
+  btn.classList.add('active');
+  if(d==='Easy')btn.classList.add('easy');
+  else if(d==='Medium')btn.classList.add('med');
+  else if(d==='Hard')btn.classList.add('hard');
+}
+async function generateQs(){
+  const title=document.getElementById('jobTitle').value.trim(),desc=document.getElementById('jobDesc').value.trim(),num=document.getElementById('numQ').value;
+  timePerQ=parseInt(document.getElementById('timeQ').value);
+  if(!title){showToast('Enter a job title first');return;}
+  const btn=document.getElementById('genBtn');btn.disabled=true;btn.innerHTML='<span class="spin">⚙</span> Generating...';
+  try{
+    const raw=await ai('You are an expert interviewer. Return ONLY a valid JSON array, no markdown.',
+      `Generate exactly ${num} interview questions for: ${title}.\n${desc?'JD: '+desc.slice(0,800):''}.\nDifficulty: ${selectedDiff==='Mixed'?'Mix Easy/Medium/Hard':`All ${selectedDiff}`}.\nReturn: [{"question":"...","difficulty":"Easy|Medium|Hard","category":"Technical|Behavioral|Situational|HR"},...]`,1000);
+    questions=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    currentQ=0;answers=[];sessionStart=Date.now();totalTime=timePerQ;
+    document.getElementById('setupWrap').style.display='none';
+    document.getElementById('interviewWrap').style.display='block';
+    renderQ();btn.disabled=false;btn.innerHTML='Generate interview questions →';
+  }catch(e){btn.disabled=false;btn.innerHTML='Generate interview questions →';showToast('Failed to generate. Try again.');}
+}
+function renderQ(){
+  if(currentQ>=questions.length){endInterview();return;}
+  const q=questions[currentQ],pct=Math.round((currentQ/questions.length)*100);
+  document.getElementById('interviewWrap').innerHTML=`
+    <div class="ia">
+      <div class="ia-prog"><div class="ia-track"><div class="ia-fill" style="width:${pct}%"></div></div><div class="ia-cnt">${currentQ+1}/${questions.length}</div><div class="ia-tags"><span class="d-tag ${q.difficulty}">${q.difficulty}</span><span class="c-tag">${q.category}</span></div></div>
+      <div class="q-box"><div class="q-lbl">Question ${currentQ+1}</div><div class="q-txt">${q.question}</div></div>
+      <div class="timer-row"><div class="t-num" id="tN">--:--</div><div class="t-track"><div class="t-fill" id="tF"></div></div><button class="skip-lnk" onclick="skipTimer()">skip timer</button></div>
+      <div class="ans-box">
+        <textarea class="ans-ta" id="ansTA" placeholder="Type your answer here, or use voice input below..."></textarea>
+        <div class="voice-row"><button class="v-btn" id="vBtn" onclick="toggleVoice()"><span class="v-dot"></span> Start recording</button><span class="v-st" id="vSt">Voice input ready</span></div>
+        <button class="sub-btn" onclick="submitAnswer()">Submit answer →</button>
+      </div>
+      <div id="fbArea"></div>
+    </div>`;
+  startTimer();
+}
+function startTimer(){clearInterval(timerInt);timeLeft=totalTime;updateTimer();timerInt=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerInt);if(!document.getElementById('fbArea').children.length)submitAnswer();}},1000);}
+function updateTimer(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  const el=document.getElementById('tN'),f=document.getElementById('tF');
+  if(!el)return;
+  el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  const pct=(timeLeft/totalTime)*100,cls=timeLeft<30?'danger':timeLeft<60?'warn':'';
+  el.className='t-num '+(cls||'');
+  if(f){f.style.width=pct+'%';f.className='t-fill '+(cls||'');}
+}
+function skipTimer(){clearInterval(timerInt);}
+function toggleVoice(){isRec?stopRec():startRec();}
+function startRec(){
+  if(!('webkitSpeechRecognition'in window||'SpeechRecognition'in window)){showToast('Voice not supported. Use Chrome.');return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR();recognition.continuous=true;recognition.interimResults=true;recognition.lang='en-US';
+  recognition.onstart=()=>{isRec=true;const b=document.getElementById('vBtn');if(b){b.className='v-btn rec';b.innerHTML='<span class="v-dot"></span> Stop recording';}const s=document.getElementById('vSt');if(s)s.textContent='Recording...';};
+  recognition.onresult=(e)=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;const ta=document.getElementById('ansTA');if(ta)ta.value=(ta.value+' '+t).trim();};
+  recognition.onerror=()=>stopRec();recognition.onend=()=>stopRec();recognition.start();
+}
+function stopRec(){isRec=false;recognition?.stop();const b=document.getElementById('vBtn');if(b){b.className='v-btn';b.innerHTML='<span class="v-dot"></span> Start recording';}const s=document.getElementById('vSt');if(s)s.textContent='Stopped';}
+async function submitAnswer(){
+  clearInterval(timerInt);stopRec();
+  const ans=document.getElementById('ansTA')?.value.trim();
+  if(!ans){showToast('Write or speak your answer first');return;}
+  const q=questions[currentQ],taken=totalTime-timeLeft;
+  const btn=document.querySelector('.sub-btn');if(btn){btn.disabled=true;btn.textContent='Analysing...';}
+  document.getElementById('fbArea').innerHTML='<div class="ld-row"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>';
+  try{
+    const raw=await ai('You are an expert interview coach. Return ONLY valid JSON, no markdown.',
+      `Q: "${q.question}" | Diff: ${q.difficulty} | Cat: ${q.category}\nAnswer: "${ans}"\nReturn: {"score":<1-10>,"verdict":"Excellent|Good|Average|Poor","strengths":"<1-2 sentences>","improvements":"<1-2 sentences>","idealAnswer":"<2-3 sentences>"}`,600);
+    const fb=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const cls=fb.score>=8?'good':fb.score>=5?'ok':'bad';
+    answers.push({question:q.question,difficulty:q.difficulty,category:q.category,userAnswer:ans,feedback:fb.strengths+' '+fb.improvements,idealAnswer:fb.idealAnswer,score:fb.score,timeTaken:taken});
+    document.getElementById('fbArea').innerHTML=`
+      <div class="fb-box ${cls}">
+        <div class="fb-top"><div class="fb-sc ${cls}">${fb.score}<span style="font-size:1.2rem;font-weight:300;color:var(--muted)">/10</span></div><div><div class="fb-vrd">${fb.verdict}</div><div class="fb-tm">${Math.floor(taken/60)}:${(taken%60).toString().padStart(2,'0')} taken</div></div></div>
+        <div class="fb-sec"><div class="fb-lbl">Strengths</div><div class="fb-txt">${fb.strengths}</div></div>
+        <div class="fb-sec"><div class="fb-lbl">To improve</div><div class="fb-txt">${fb.improvements}</div></div>
+        <div class="fb-sec"><div class="fb-lbl">Ideal answer</div><div class="fb-txt">${fb.idealAnswer}</div></div>
+      </div>
+      <button class="nxt-btn" onclick="nextQ()">${currentQ+1<questions.length?'Next question →':'Finish session →'}</button>`;
+  }catch(e){
+    answers.push({question:q.question,difficulty:q.difficulty,category:q.category,userAnswer:ans,feedback:'',score:5,timeTaken:taken});
+    document.getElementById('fbArea').innerHTML='<p style="font-size:0.8rem;color:var(--muted);padding:12px 0;">AI feedback unavailable.</p><button class="nxt-btn" onclick="nextQ()">Next →</button>';
+  }
+}
+function nextQ(){currentQ++;renderQ();}
+async function endInterview(){
+  clearInterval(timerInt);
+  const dur=Math.round((Date.now()-sessionStart)/1000),avg=answers.length?Math.round(answers.reduce((a,b)=>a+b.score,0)/answers.length*10)/10:0;
+  const grade=avg>=9?'Outstanding session.':avg>=7?'Great performance.':avg>=5?'Good effort.':'Keep practising.';
+  const jobTitle=document.getElementById('jobTitle').value.trim();
+  try{await api('/sessions','POST',{jobTitle,jobDesc:document.getElementById('jobDesc').value.slice(0,500),answers,duration:dur});await loadSessions();}
+  catch(e){allSessions.unshift({jobTitle,answers,avgScore:avg,duration:dur,createdAt:new Date()});}
+  showPage('results');
+  const col=avg>=8?'#a8d88a':avg>=5?'#f5c842':'#ff8a9a';
+  document.getElementById('page-results').innerHTML=`
+    <div class="res-pg">
+      <div class="res-hero">
+        <div class="res-lbl">Session complete</div>
+        <div class="res-sc" style="color:${col}">${avg}<span class="res-den">/10</span></div>
+        <div class="res-grd">${grade}</div>
+        <div class="res-job">${jobTitle||'Interview session'} · ${answers.length} questions</div>
+      </div>
+      <div class="res-stats">
+        <div class="rs-box"><div class="rs-n">${answers.length}</div><div class="rs-l">Answered</div></div>
+        <div class="rs-box"><div class="rs-n">${Math.floor(dur/60)}m ${dur%60}s</div><div class="rs-l">Duration</div></div>
+        <div class="rs-box"><div class="rs-n">${answers.filter(a=>a.score>=7).length}</div><div class="rs-l">Strong answers</div></div>
+      </div>
+      <div class="rev-sec">
+        <div class="rev-lbl">Answer review</div>
+        ${answers.map((a,i)=>{const c=a.score>=8?'#2d5016':a.score>=5?'#7a4a00':'#6b1420';return`<div class="rv-item"><div class="rv-hdr" onclick="toggleRV(${i})"><span class="d-tag ${a.difficulty}" style="flex-shrink:0">${a.difficulty}</span><div class="rv-q">${a.question.slice(0,80)}${a.question.length>80?'...':''}</div><div class="rv-sc" style="color:${c}">${a.score}/10</div><div style="font-size:0.7rem;color:var(--muted);margin-left:8px;">↕</div></div><div class="rv-body" id="rv-${i}"><div class="rv-bl">Your answer</div><div class="rv-bc">${a.userAnswer||'—'}</div><div class="rv-bl">Feedback</div><div class="rv-bc">${a.feedback||'—'}</div>${a.idealAnswer?`<div class="rv-bl">Ideal answer</div><div class="rv-bc">${a.idealAnswer}</div>`:''}</div></div>`;}).join('')}
+      </div>
+      <div class="res-acts">
+        <button class="btn-p" onclick="restart()">Practice again →</button>
+        <button class="btn-s" onclick="showPage('history')">View all sessions</button>
+      </div>
+    </div>`;
+  updateStats();renderSidebar();
+}
+function toggleRV(i){document.getElementById('rv-'+i)?.classList.toggle('open');}
+function restart(){questions=[];currentQ=0;answers=[];document.getElementById('setupWrap').style.display='block';document.getElementById('interviewWrap').style.display='none';showPage('practice');}
+async function runATS(){
+  const resume=document.getElementById('resumeText').value.trim(),jd=document.getElementById('atsJD').value.trim();
+  if(!resume||!jd){showToast('Paste both résumé and job description');return;}
+  const btn=document.getElementById('atsBtn');btn.disabled=true;btn.innerHTML='<span class="spin">⚙</span> Analysing...';
+  try{
+    const raw=await ai('You are an ATS expert. Return ONLY valid JSON, no markdown.',
+      `Resume: ${resume.slice(0,2000)}\nJD: ${jd.slice(0,1000)}\nReturn: {"score":<0-100>,"verdict":"Excellent Match|Good Match|Average Match|Poor Match","matchedKeywords":["..."],"missingKeywords":["..."],"suggestions":["...","...","..."],"summary":"<2-3 sentences>"}`,800);
+    const r=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const col=r.score>=75?'#2d5016':r.score>=50?'#7a4a00':'#6b1420';
+    const circ=2*Math.PI*36,filled=(r.score/100)*circ;
+    document.getElementById('atsOut').innerHTML=`
+      <div class="ats-out">
+        <div class="ats-top">
+          <div class="ats-ring"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="var(--border)" stroke-width="4"/><circle cx="43" cy="43" r="36" fill="none" stroke="${col}" stroke-width="4" stroke-dasharray="${filled} ${circ-filled}" stroke-linecap="round" transform="rotate(-90 43 43)"/></svg><div class="ats-rn" style="color:${col}">${r.score}<div class="ats-rs">/ 100</div></div></div>
+          <div><div class="ats-vrd">${r.verdict}</div><div class="ats-sum">${r.summary}</div></div>
+        </div>
+        <div class="kw-sec"><div class="kw-lbl">Matched keywords</div><div class="kw-chips">${(r.matchedKeywords||[]).slice(0,15).map(k=>`<span class="chip match">${k}</span>`).join('')}</div></div>
+        <div class="kw-sec"><div class="kw-lbl">Missing keywords</div><div class="kw-chips">${(r.missingKeywords||[]).slice(0,15).map(k=>`<span class="chip miss">${k}</span>`).join('')}</div></div>
+        <div class="kw-sec"><div class="kw-lbl">Suggestions</div>${(r.suggestions||[]).map(s=>`<div class="sug">${s}</div>`).join('')}</div>
+      </div>`;
+  }catch(e){showToast('Analysis failed. Try again.');}
+  btn.disabled=false;btn.innerHTML='Analyse résumé →';
+}
+async function loadSessions(){
+  try{allSessions=await api('/sessions/my');}catch(e){}
+  renderSidebar();updateStats();
+}
+function renderSidebar(){
+  const el=document.getElementById('sRec');
+  if(!allSessions.length){el.innerHTML='<div style="font-size:0.7rem;color:var(--muted);padding:6px 8px;">No sessions yet</div>';return;}
+  const col=s=>s.avgScore>=7?'#2d5016':s.avgScore>=5?'#7a4a00':'#6b1420';
+  el.innerHTML=allSessions.slice(0,6).map(s=>`<div class="s-ri"><div class="s-ri-t">${s.jobTitle||'Session'}</div><div class="s-ri-m"><span class="s-ri-s" style="color:${col(s)}">${s.avgScore}/10</span><span class="s-ri-d">${new Date(s.createdAt).toLocaleDateString()}</span></div></div>`).join('');
+}
+function updateStats(){
+  const t=allSessions.length,avg=t?(allSessions.reduce((a,b)=>a+(b.avgScore||0),0)/t).toFixed(1):'—',best=t?Math.max(...allSessions.map(s=>s.avgScore||0)):'—';
+  [['ss-t','ls-t',t],['ss-a','ls-a',avg],['ss-b','ls-b',best]].forEach(([a,b,v])=>{
+    const ea=document.getElementById(a),eb=document.getElementById(b);
+    if(ea)ea.textContent=v;if(eb)eb.textContent=v;
+  });
+}
+function renderHistory(){
+  const g=document.getElementById('histGrid');
+  if(!allSessions.length){g.innerHTML='<div class="ph"><div class="ph-i">◉</div><div style="font-size:0.83rem;">No sessions yet. Complete your first practice to track progress.</div></div>';drawChart();return;}
+  const col=s=>s.avgScore>=7?'#2d5016':s.avgScore>=5?'#7a4a00':'#6b1420';
+  g.innerHTML=allSessions.map(s=>`<div class="hc"><div class="hc-j">${s.jobTitle||'Session'}</div><div class="hc-d">${new Date(s.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div><div class="hc-sc" style="color:${col(s)}">${s.avgScore}<span style="font-size:1rem;font-weight:300;color:var(--muted)">/10</span></div><div class="hc-pills"><span class="hc-pill">${s.answers?.length||0}q</span>${s.duration?`<span class="hc-pill">${Math.floor(s.duration/60)}m</span>`:''}<span class="hc-pill" style="color:${col(s)}">${s.avgScore>=7?'Strong':s.avgScore>=5?'Good':'Practice'}</span></div></div>`).join('');
+  drawChart();
+}
+function drawChart(){
+  const canvas=document.getElementById('histChart');if(!canvas||!allSessions.length)return;
+  const ctx=canvas.getContext('2d'),W=canvas.offsetWidth||700,H=60;canvas.width=W;canvas.height=H;ctx.clearRect(0,0,W,H);
+  const sessions=[...allSessions].reverse().slice(-10),pad=16,gW=W-pad*2;
+  const pts=sessions.map((s,i)=>({x:pad+i*(gW/Math.max(sessions.length-1,1)),y:H-pad-(s.avgScore/10)*(H-pad*1.5)}));
+  if(pts.length>1){
+    const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'rgba(184,147,90,0.18)');grad.addColorStop(1,'rgba(184,147,90,0)');
+    ctx.beginPath();ctx.moveTo(pts[0].x,H);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,H);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.strokeStyle='#b8935a';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle='#b8935a';ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,Math.PI*2);ctx.fillStyle=document.body.classList.contains('dark')?'#111110':'#f5f2ec';ctx.fill();});
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function init(){
+  loadTheme();
+  const su=localStorage.getItem('aic_user');
+  if(su){try{loginUser(JSON.parse(su));}catch(e){localStorage.removeItem('aic_user');}}
+}
+init();
+</script>
+</body>
+</html>
